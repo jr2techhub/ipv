@@ -59,7 +59,7 @@ class InventoryCashFolioTest {
         assertEquals(ReceivableRules.Aging.OVER_60, ReceivableRules.aging(75))
     }
 
-    @Test fun `limite null nunca excede; limite numerico compara en decimal`() {
+    @Test fun `limite null nunca excede y limite numerico compara en decimal`() {
         assertFalse(ReceivableRules.exceedsLimit(null, Cents(1_000_000)))
         assertTrue(ReceivableRules.exceedsLimit(BigDecimal("100.00"), Cents(10001)))
         assertFalse(ReceivableRules.exceedsLimit(BigDecimal("100.00"), Cents(10000))) // exactamente el límite OK

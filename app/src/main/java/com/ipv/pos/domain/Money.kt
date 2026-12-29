@@ -50,7 +50,12 @@ fun lineTotal(unitPrice: BigDecimal, quantity: BigDecimal): Cents =
 fun taxOf(baseCents: Cents, taxRate: BigDecimal): Cents =
     Cents.fromDecimal(baseCents.toDecimal().multiply(taxRate))
 
-/** Descuento porcentual sobre subtotal, redondeado a céntimo. */
+/**
+ * Descuento porcentual sobre subtotal, redondeado a céntimo.
+ * OJO unidades: `pct` se expresa como NÚMERO de porcentaje (15 = 15%), NO como
+ * fracción — a diferencia de `taxRate` (taxOf) que sí es fracción (0.10 = 10%).
+ * Convención heredada del spec; unificar en Fase 3 con un value class `Percent`.
+ */
 fun discountPct(totalCents: Cents, pct: BigDecimal): Cents =
     Cents.fromDecimal(totalCents.toDecimal().multiply(pct).movePointLeft(2))
 

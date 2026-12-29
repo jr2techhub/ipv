@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ipv.pos.domain.MoneyAndCartTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-26T14:57:56" hostname="PROGRAMADOR-LTO" time="0.023">
+  <properties/>
+  <testcase name="tope de descuento por rol" classname="com.ipv.pos.domain.MoneyAndCartTest" time="0.002"/>
+  <testcase name="vuelto solo sobre efectivo y nunca negativo" classname="com.ipv.pos.domain.MoneyAndCartTest" time="0.001"/>
+  <testcase name="distribute residuo va a la ultima linea y suma exacta" classname="com.ipv.pos.domain.MoneyAndCartTest" time="0.0"/>
+  <testcase name="descuento por linea reduce base imponible" classname="com.ipv.pos.domain.MoneyAndCartTest" time="0.001"/>
+  <testcase name="formatCup agrupa con punto y decimal coma" classname="com.ipv.pos.domain.MoneyAndCartTest" time="0.004"/>
+  <testcase name="descuento global se redistribuye y el total cuadra exacto" classname="com.ipv.pos.domain.MoneyAndCartTest" time="0.0"/>
+  <testcase name="stock insuficiente bloquea, servicio y negativo permitido no" classname="com.ipv.pos.domain.MoneyAndCartTest" time="0.001"/>
+  <testcase name="lineTotal calcula exacto y redondea una sola vez" classname="com.ipv.pos.domain.MoneyAndCartTest" time="0.001"/>
+  <testcase name="stock agregado suma lineas duplicadas del mismo producto" classname="com.ipv.pos.domain.MoneyAndCartTest" time="0.009"/>
+  <testcase name="descuento de linea no puede exceder el total de la linea" classname="com.ipv.pos.domain.MoneyAndCartTest" time="0.001"/>
+  <testcase name="totales simples sin descuento" classname="com.ipv.pos.domain.MoneyAndCartTest" time="0.001"/>
+  <testcase name="fromDecimal redondea HALF_UP a centavos" classname="com.ipv.pos.domain.MoneyAndCartTest" time="0.0"/>
+  <testcase name="taxOf aplica fraccion data-driven" classname="com.ipv.pos.domain.MoneyAndCartTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

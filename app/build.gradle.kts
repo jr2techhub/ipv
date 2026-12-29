@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
 }
 
@@ -17,6 +18,14 @@ android {
         versionName = "0.1.0-sprint0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += listOf("es")   // locale único MVP
+
+        // Clave pública Ed25519 del emisor de licencias (nunca la privada).
+        // En release se inyecta con -Pipv.licensePublicKey=... o gradle.properties;
+        // el placeholder hace que toda licencia falle la verificación → FREE seguro.
+        buildConfigField(
+            "String", "IPV_LICENSE_PUBLIC_KEY",
+            "\"${project.findProperty("ipv.licensePublicKey") ?: "CHANGE_ME_PROD_PUBLIC_KEY"}\""
+        )
     }
 
     buildTypes {
@@ -37,7 +46,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}")
     }
@@ -86,8 +95,18 @@ dependencies {
     // Serialización JSON (payloads outbox / settings / licencias)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 
+    // HTTP client para sync REST (Fase 2) — liviano, sin Retrofit
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
     // ML Kit Barcode (bundled offline) — Sprint 1; declarado ahora para fijar stack
     implementation("com.google.mlkit:barcode-scanning:17.2.0")
+    // ZXing core para generar QR de Transfermóvil (pago móvil cubano)
+    implementation("com.google.zxing:core:3.5.3")
+    // CameraX para escaneo en vivo de códigos de barras (POS)
+    implementation("androidx.camera:camera-core:1.3.4")
+    implementation("androidx.camera:camera-camera2:1.3.4")
+    implementation("androidx.camera:camera-lifecycle:1.3.4")
+    implementation("androidx.camera:camera-view:1.3.4")
 
     // Crypto: PBKDF2 (PIN) es JDK; Ed25519 licencia vía Tink estable
     implementation("com.google.crypto.tink:tink-android:1.13.0")

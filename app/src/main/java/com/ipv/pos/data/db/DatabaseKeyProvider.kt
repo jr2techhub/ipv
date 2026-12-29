@@ -25,7 +25,19 @@ object DatabaseKeyProvider {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val stored = prefs.getString(KEY_ENCRYPTED_BLOB, null)
         return if (stored != null) {
-            decryptWithMaster(stored)
+            try {
+                decryptWithMaster(stored)
+            } catch (e: Exception) {
+                // Keystore invalidó la clave maestra (cambio de PIN de pantalla, restore
+                // en otro dispositivo, etc.). La BD cifrada es irrecuperable: fallar con
+                // mensaje claro en lugar de crashear con una excepción críptica de GCM.
+                throw IllegalStateException(
+                    "No se pudo recuperar la llave de la base de datos. " +
+                        "La clave del Keystore fue invalidada; restaura desde un respaldo " +
+                        "o reinstala la app (se perderán los datos locales).",
+                    e,
+                )
+            }
         } else {
             val fresh = ByteArray(32).also { java.security.SecureRandom().nextBytes(it) }
             prefs.edit().putString(KEY_ENCRYPTED_BLOB, encryptWithMaster(fresh)).apply()

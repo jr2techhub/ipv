@@ -7,10 +7,16 @@ import com.ipv.pos.domain.BusinessProfile
 import com.ipv.pos.domain.LicenseState
 import com.ipv.pos.domain.LicenseTier
 import com.ipv.pos.lic.LicenseVerifier
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 /** Perfil de negocio, configuración y estado de licencia (tabla settings + schema_meta). */
-class SettingsRepository(private val db: IpvDatabase, private val context: Context) {
+class SettingsRepository(
+    private val db: IpvDatabase,
+    private val context: Context,
+    private val outbox: OutboxWriter,
+) {
     private val dao get() = db.systemDao()
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -20,19 +26,22 @@ class SettingsRepository(private val db: IpvDatabase, private val context: Conte
     suspend fun saveBusinessProfile(p: BusinessProfile) =
         dao.upsertSetting(SettingEntity("business_profile", json.encodeToString(p), System.currentTimeMillis()))
 
-    suspend fun <T : Any> put(key: String, value: T) =
-        dao.upsertSetting(SettingEntity(key, json.encodeToString(value), System.currentTimeMillis()))
+    /** Guarda un valor primitivo como texto crudo (los get() lo decodifican). */
+    suspend fun put(key: String, value: Any) =
+        dao.upsertSetting(SettingEntity(key, value.toString(), System.currentTimeMillis()))
 
-    suspend fun <T> get(key: String, deserializer: () -> T?): T? = try {
-        deserializer()
-    } catch (_: Exception) { null }
+    /** Lee una clave y la decodifica; null si no existe o el JSON no parsea. */
+    suspend fun <T> get(key: String, decode: (String) -> T?): T? =
+        dao.setting(key)?.let { raw -> runCatching { decode(raw) }.getOrNull() }
 
-    /** device_id estable por instalación; prefijo de folio derivado (2 letras + 3 dígitos pseudoaleatorios). */
+    /** device_id estable por instalación; se fija una sola vez (atómico). */
     suspend fun deviceId(): String {
         dao.meta("device_id")?.let { return it }
-        val fresh = com.ipv.pos.domain.Uuidv7.new()
-        dao.upsertMeta(com.ipv.pos.data.db.SchemaMetaEntity("device_id", fresh))
-        return fresh
+        return outbox.withTransaction {
+            dao.meta("device_id") ?: com.ipv.pos.domain.Uuidv7.new().also { fresh ->
+                dao.upsertMeta(com.ipv.pos.data.db.SchemaMetaEntity("device_id", fresh))
+            }
+        }
     }
 
     suspend fun folioPrefix(): String {

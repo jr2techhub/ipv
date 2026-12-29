@@ -1,0 +1,22 @@
+[
+    {
+        "merged": "C:\\Users\\manuel.jimenez\\.gradle\\daemon\\8.9\\com.ipv.pos.app-debug-72:\\xml_file_paths.xml.flat",
+        "source": "C:\\Users\\manuel.jimenez\\.gradle\\daemon\\8.9\\com.ipv.pos.app-main-74:\\xml\\file_paths.xml"
+    },
+    {
+        "merged": "com.ipv.pos.app-debug-72:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.ipv.pos.app-main-74:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.ipv.pos.app-debug-72:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.ipv.pos.app-main-74:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.ipv.pos.app-debug-72:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.ipv.pos.app-main-74:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.ipv.pos.app-debug-72:/drawable_ic_launcher_background.xml.flat",
+        "source": "com.ipv.pos.app-main-74:/drawable/ic_launcher_background.xml"
+    }
+]

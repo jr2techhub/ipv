@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ipv.pos.data.import.PartiesImportTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-26T14:57:55" hostname="PROGRAMADOR-LTO" time="0.226">
+  <properties/>
+  <testcase name="cliente duplicado en archivo se rechaza" classname="com.ipv.pos.data.import.PartiesImportTest" time="0.041"/>
+  <testcase name="cliente con limite invalido o negativo falla" classname="com.ipv.pos.data.import.PartiesImportTest" time="0.009"/>
+  <testcase name="cliente valido completo" classname="com.ipv.pos.data.import.PartiesImportTest" time="0.001"/>
+  <testcase name="proveedor valido" classname="com.ipv.pos.data.import.PartiesImportTest" time="0.003"/>
+  <testcase name="proveedor sin nombre es invalido" classname="com.ipv.pos.data.import.PartiesImportTest" time="0.001"/>
+  <testcase name="leer hoja inexistente lanza error claro" classname="com.ipv.pos.data.import.PartiesImportTest" time="0.127"/>
+  <testcase name="plantilla tiene las 3 hojas de datos y se leen por nombre" classname="com.ipv.pos.data.import.PartiesImportTest" time="0.039"/>
+  <testcase name="encabezados con acentos y alias" classname="com.ipv.pos.data.import.PartiesImportTest" time="0.001"/>
+  <testcase name="cliente sin limite de credito es valido y null" classname="com.ipv.pos.data.import.PartiesImportTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -38,7 +38,10 @@ class AuthRepository(
         )
         outbox.withTransaction {
             users.insert(user)
-            outbox.enqueue("users", user.id, OutboxWriter.Op.INSERT, user)
+            // Nunca encolar pin_hash/pin_salt al outbox (viajarían al servidor en Fase 2)
+            outbox.enqueueMap("users", user.id, OutboxWriter.Op.INSERT,
+                "id" to user.id, "name" to user.name, "role" to user.role,
+                "active" to user.active, "created_at" to user.created_at)
             audit.log(user.id, AuditWriter.Action.USER_MANAGE, "users", user.id,
                 after = AuditWriter.obj("name" to user.name, "role" to "ADMIN", "bootstrap" to true))
             // device_id se fija una sola vez por instalación (schema_meta, arquitectura §13)
@@ -102,7 +105,8 @@ class AuthRepository(
                 failed_attempts = 0, locked_until = null,
                 updated_at = now, version = target.version + 1,
             ))
-            outbox.enqueue("users", targetUserId, OutboxWriter.Op.UPDATE, target.copy(pin_hash = "***"))
+            outbox.enqueueMap("users", targetUserId, OutboxWriter.Op.UPDATE,
+                "id" to targetUserId, "pin_changed" to true, "updated_at" to now)
             audit.log(adminUserId, AuditWriter.Action.USER_MANAGE, "users", targetUserId,
                 after = AuditWriter.obj("change" to "pin"))
         }

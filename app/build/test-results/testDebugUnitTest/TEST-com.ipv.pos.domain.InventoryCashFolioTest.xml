@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ipv.pos.domain.InventoryCashFolioTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-26T14:57:56" hostname="PROGRAMADOR-LTO" time="0.017">
+  <properties/>
+  <testcase name="cpp tras compra mezcla stock y costo nuevos" classname="com.ipv.pos.domain.InventoryCashFolioTest" time="0.001"/>
+  <testcase name="quinto intento falla y bloquea 5 minutos" classname="com.ipv.pos.domain.InventoryCashFolioTest" time="0.001"/>
+  <testcase name="guard FREE limita productos usuarios y credito" classname="com.ipv.pos.domain.InventoryCashFolioTest" time="0.004"/>
+  <testcase name="contador cero es error — folios empiezan en 1" classname="com.ipv.pos.domain.InventoryCashFolioTest" time="0.002"/>
+  <testcase name="saldo y antiguedad" classname="com.ipv.pos.domain.InventoryCashFolioTest" time="0.002"/>
+  <testcase name="limite null nunca excede y limite numerico compara en decimal" classname="com.ipv.pos.domain.InventoryCashFolioTest" time="0.0"/>
+  <testcase name="cpp con stock cero o negativo usa costo de la compra" classname="com.ipv.pos.domain.InventoryCashFolioTest" time="0.001"/>
+  <testcase name="esperado y diferencia de caja en centavos exactos" classname="com.ipv.pos.domain.InventoryCashFolioTest" time="0.0"/>
+  <testcase name="uuidv7 ordenable por tiempo y version variante correctas" classname="com.ipv.pos.domain.InventoryCashFolioTest" time="0.002"/>
+  <testcase name="folio formateado con prefijo y ceros" classname="com.ipv.pos.domain.InventoryCashFolioTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

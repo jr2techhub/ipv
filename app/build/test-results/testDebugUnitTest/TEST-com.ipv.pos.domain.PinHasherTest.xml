@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ipv.pos.domain.PinHasherTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-26T14:57:56" hostname="PROGRAMADOR-LTO" time="0.426">
+  <properties/>
+  <testcase name="rechaza pin de 3 digitos" classname="com.ipv.pos.domain.PinHasherTest" time="0.003"/>
+  <testcase name="hash y verificacion roundtrip" classname="com.ipv.pos.domain.PinHasherTest" time="0.219"/>
+  <testcase name="rechaza pin no numerico" classname="com.ipv.pos.domain.PinHasherTest" time="0.001"/>
+  <testcase name="pin de 6 digitos aceptado" classname="com.ipv.pos.domain.PinHasherTest" time="0.084"/>
+  <testcase name="salt distinto produce hash distinto para mismo PIN" classname="com.ipv.pos.domain.PinHasherTest" time="0.118"/>
+  <testcase name="verificacion tolera cadena corrupta sin explotar" classname="com.ipv.pos.domain.PinHasherTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -11,43 +11,73 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
- * Sistema visual mínimo (Sprint 0): paleta de alto contraste para lectura bajo sol
- * (tiendas cubanas sin climatización/illuminación controlada), tipografía compacta
- * para gama baja. Sin dependencias de diseño externas.
+ * Sistema visual Dark Mode estilo Bootstrap / Minimalista para IPV POS.
+ * Fondo oscuro elegante (Slate 900), acentos Esmeralda (Success/Primary) y tipografía limpia.
  */
-private val IPVGreen = Color(0xFF0F6B45)      // verde principal — identidad IPV
-private val IPVGreenDark = Color(0xFF094A2F)
-private val IPVAmber = Color(0xFFB26A00)      // alertas de caja/stock
-private val IPVRed = Color(0xFFB3261E)        // anulaciones, errores
-private val SurfaceTint = Color(0xFFF6FBF7)
-
-private val LightScheme = lightColorScheme(
-    primary = IPVGreen,
-    onPrimary = Color.White,
-    secondary = IPVAmber,
-    error = IPVRed,
-    background = SurfaceTint,
-    surface = Color.White,
-)
+private val DarkSlateBackground = Color(0xFF0F172A) // Slate 900
+private val DarkSurface = Color(0xFF1E293B)          // Slate 800
+private val DarkSurfaceVariant = Color(0xFF334155)   // Slate 700
+private val BootstrapEmerald = Color(0xFF10B981)    // Emerald 500 (Primary)
+private val BootstrapEmeraldContainer = Color(0xFF064E3B)
+private val BootstrapAmber = Color(0xFFF59E0B)       // Amber 500 (Warning)
+private val BootstrapRed = Color(0xFFEF4444)         // Red 500 (Danger)
+private val BootstrapTextPrimary = Color(0xFFF8FAFC) // Slate 50
+private val BootstrapTextSecondary = Color(0xFF94A3B8) // Slate 400
+private val BootstrapOutline = Color(0xFF475569)     // Slate 600
 
 private val DarkScheme = darkColorScheme(
-    primary = Color(0xFF6FD8A8),
-    secondary = Color(0xFFFFD8A8),
+    primary = BootstrapEmerald,
+    onPrimary = Color.White,
+    primaryContainer = BootstrapEmeraldContainer,
+    onPrimaryContainer = Color(0xFFD1FAE5),
+    secondary = BootstrapAmber,
+    onSecondary = Color.Black,
+    secondaryContainer = Color(0xFF78350F),
+    onSecondaryContainer = Color(0xFFFEF3C7),
+    error = BootstrapRed,
+    onError = Color.White,
+    errorContainer = Color(0xFF7F1D1D),
+    onErrorContainer = Color(0xFFFEE2E2),
+    background = DarkSlateBackground,
+    onBackground = BootstrapTextPrimary,
+    surface = DarkSurface,
+    onSurface = BootstrapTextPrimary,
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = BootstrapTextSecondary,
+    outline = BootstrapOutline,
+)
+
+private val LightScheme = lightColorScheme(
+    primary = Color(0xFF047857),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFD1FAE5),
+    onPrimaryContainer = Color(0xFF064E3B),
+    secondary = Color(0xFFD97706),
+    onSecondary = Color.White,
+    background = Color(0xFFF8FAFC),
+    onBackground = Color(0xFF0F172A),
+    surface = Color.White,
+    onSurface = Color(0xFF0F172A),
+    surfaceVariant = Color(0xFFE2E8F0),
+    onSurfaceVariant = Color(0xFF475569),
+    outline = Color(0xFF94A3B8),
 )
 
 @Composable
-fun IpvTheme(darkTheme: Boolean = false, content: @Composable () -> Unit) {
+fun IpvTheme(darkTheme: Boolean = true, content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (darkTheme) DarkScheme else LightScheme,
-        typography = Typography(),   // defaults M3 legibles; ajustes por pantalla cuando haga falta
+        typography = Typography(),
         shapes = Shapes(
             extraSmall = RoundedCornerShape(4.dp),
             small = RoundedCornerShape(8.dp),
             medium = RoundedCornerShape(12.dp),
+            large = RoundedCornerShape(16.dp),
+            extraLarge = RoundedCornerShape(24.dp),
         ),
         content = content,
     )
 }
 
-val AlertRed = IPVRed
-val CashAmber = IPVAmber
+val AlertRed = BootstrapRed
+val CashAmber = BootstrapAmber

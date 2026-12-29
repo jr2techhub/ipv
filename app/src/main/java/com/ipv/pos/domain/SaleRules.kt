@@ -11,6 +11,7 @@ enum class PaymentMethod(val currencyDefault: Currency, val isCash: Boolean) {
     CASH_USD(Currency.USD, true),
     CARD_MLC(Currency.MLC, false),
     TRANSFER(Currency.CUP, false),
+    TRANSFER_MOVIL(Currency.MLC, false),   // Pago móvil cubano (QR + confirmación manual del cajero)
     CREDIT(Currency.CUP, false);   // Sprint 3; reservado en Sprint 2
 }
 
@@ -37,9 +38,10 @@ sealed interface CheckoutError {
     data class InsufficientStock(val productId: String, val available: BigDecimal, val requested: BigDecimal) : CheckoutError
     data class DiscountExceedsRoleCap(val maxPct: BigDecimal) : CheckoutError
     data class PaymentsDoNotCoverTotal(val missing: Cents) : CheckoutError
-    data class CreditRequiresCustomer : CheckoutError
+    data object CreditRequiresCustomer : CheckoutError
     data class CreditLimitExceeded(val customerId: String, val limit: BigDecimal, val newBalance: BigDecimal) : CheckoutError
     data object FreeTierNoCredit : CheckoutError
+    data class LineDiscountExceedsTotal(val productId: String) : CheckoutError
 }
 
 /** Resultado puro del cálculo de checkout — sin I/O, 100% testeable. */
@@ -134,5 +136,46 @@ object CartRules {
         return if (after < BigDecimal.ZERO)
             CheckoutError.InsufficientStock(line.productId, currentStock, line.quantity)
         else null
+    }
+
+    /**
+     * Validación previa al checkout: ningún descuento de línea puede exceder el total
+     * de su línea (evita bases imponibles negativas que romperían el cuadre al centavo).
+     */
+    fun validateLineDiscounts(lines: List<CartLine>): CheckoutError? {
+        for (line in lines) {
+            val lineTotalCents = lineTotal(line.unitPrice, line.quantity)
+            if (line.lineDiscountCents > lineTotalCents) {
+                return CheckoutError.LineDiscountExceedsTotal(line.productId)
+            }
+        }
+        return null
+    }
+
+    /**
+     * Chequeo de stock AGREGADO por producto: si el mismo producto aparece en varias
+     * líneas del carrito, las cantidades se suman antes de comparar contra el stock
+     * (dos líneas de 3 uds con stock 4 deben fallar; chequeo por línea las dejaría pasar).
+     * `stockOf` devuelve el stock actual del producto (null = desconocido → se trata como 0
+     * salvo que allowNegativeStock esté activo).
+     */
+    fun aggregatedStockViolation(
+        lines: List<CartLine>,
+        stockOf: (productId: String) -> BigDecimal?,
+        allowNegativeStock: Boolean,
+    ): CheckoutError? {
+        val qtyByProduct = LinkedHashMap<String, BigDecimal>()
+        for (line in lines) {
+            if (line.isService) continue
+            qtyByProduct.merge(line.productId, line.quantity, BigDecimal::add)
+        }
+        for ((productId, qty) in qtyByProduct) {
+            if (allowNegativeStock) continue
+            val current = stockOf(productId) ?: BigDecimal.ZERO
+            if (current.subtract(qty) < BigDecimal.ZERO) {
+                return CheckoutError.InsufficientStock(productId, current, qty)
+            }
+        }
+        return null
     }
 }

@@ -15,14 +15,26 @@ import com.ipv.pos.domain.UserRole
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** Fábrica de VMs con acceso al AppGraph (DI manual sin Hilt). */
+/** Fábrica de VMs con acceso al AppGraph (DI manual sin Hilt). Despacha por clase. */
 object IpvVmFactory {
     val factory: ViewModelProvider.Factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            // Compose viewModel() no inyecta Application aquí; se resuelve vía cast del contexto global.
-            val app = (IpvAppHolder.app) as Application
-            return AuthViewModel(app) as T
+            val app = IpvAppHolder.app as Application
+            return when {
+                modelClass.isAssignableFrom(AuthViewModel::class.java) -> AuthViewModel(app) as T
+                modelClass.isAssignableFrom(ImportViewModel::class.java) -> ImportViewModel(app) as T
+                modelClass.isAssignableFrom(SettingsViewModel::class.java) -> SettingsViewModel(app) as T
+                modelClass.isAssignableFrom(PosViewModel::class.java) -> PosViewModel(app) as T
+                modelClass.isAssignableFrom(InventoryViewModel::class.java) -> InventoryViewModel(app) as T
+                modelClass.isAssignableFrom(CashViewModel::class.java) -> CashViewModel(app) as T
+                modelClass.isAssignableFrom(CustomerViewModel::class.java) -> CustomerViewModel(app) as T
+                modelClass.isAssignableFrom(InvoiceViewModel::class.java) -> InvoiceViewModel(app) as T
+                modelClass.isAssignableFrom(ReportViewModel::class.java) -> ReportViewModel(app) as T
+                modelClass.isAssignableFrom(UsersViewModel::class.java) -> UsersViewModel(app) as T
+                modelClass.isAssignableFrom(AuditViewModel::class.java) -> AuditViewModel(app) as T
+                else -> throw IllegalArgumentException("ViewModel no registrado: ${modelClass.name}")
+            }
         }
     }
 }
@@ -32,6 +44,11 @@ object IpvAppHolder { lateinit var app: Application }
 
 class AuthViewModel(app: Application) : AndroidViewModel(app) {
     private val graph = (app as IpvApplication).graph
+
+    companion object {
+        /** Clave en settings para restaurar la sesión del empleado tras reiniciar la app. */
+        const val SESSION_USER_KEY = "session_user_id"
+    }
 
     var users by mutableStateOf<List<UserEntity>>(emptyList())
         private set
@@ -63,7 +80,13 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             bootstrapError = null
             graph.auth.bootstrapAdmin(name, pin)
-                .onSuccess { loggedInUser = it; needsBootstrap = false; refreshUsers() }
+                .onSuccess {
+                    graph.sessionUser.value = it
+                    graph.settings.put(SESSION_USER_KEY, it.id)
+                    loggedInUser = it
+                    needsBootstrap = false
+                    refreshUsers()
+                }
                 .onFailure { bootstrapError = it.message ?: "No se pudo crear el administrador" }
         }
     }
@@ -73,7 +96,11 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             loginMessage = null
             when (val r = graph.auth.login(uid, pin)) {
-                is AuthRepository.LoginResult.Success -> loggedInUser = r.user
+                is AuthRepository.LoginResult.Success -> {
+                    graph.sessionUser.value = r.user
+                    graph.settings.put(SESSION_USER_KEY, r.user.id)
+                    loggedInUser = r.user
+                }
                 AuthRepository.LoginResult.WrongPin -> loginMessage = "PIN incorrecto"
                 is AuthRepository.LoginResult.Locked -> loginMessage = "Usuario bloqueado por intentos fallidos. Espera unos minutos."
                 AuthRepository.LoginResult.UnknownUser -> { loginMessage = "Usuario no disponible"; refreshUsers() }
@@ -81,7 +108,15 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun logout() { loggedInUser = null; selectedUserId = null; loginMessage = null }
+    fun logout() {
+        viewModelScope.launch {
+            graph.settings.put(SESSION_USER_KEY, "")
+            graph.sessionUser.value = null
+        }
+        loggedInUser = null
+        selectedUserId = null
+        loginMessage = null
+    }
 
     val role: UserRole? get() = loggedInUser?.role?.let { UserRole.valueOf(it) }
 }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ipv.pos.data.import.ProductImportTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-26T14:57:56" hostname="PROGRAMADOR-LTO" time="0.043">
+  <properties/>
+  <testcase name="sku duplicado en archivo se rechaza" classname="com.ipv.pos.data.import.ProductImportTest" time="0.002"/>
+  <testcase name="encabezados con acentos y alias funcionan" classname="com.ipv.pos.data.import.ProductImportTest" time="0.001"/>
+  <testcase name="archivo que no es xlsx lanza error claro" classname="com.ipv.pos.data.import.ProductImportTest" time="0.001"/>
+  <testcase name="plantilla generada se puede releer con el propio parser" classname="com.ipv.pos.data.import.ProductImportTest" time="0.016"/>
+  <testcase name="sku vacio y nombre vacio son invalidos" classname="com.ipv.pos.data.import.ProductImportTest" time="0.001"/>
+  <testcase name="numeros con coma decimal y signo peso" classname="com.ipv.pos.data.import.ProductImportTest" time="0.002"/>
+  <testcase name="tasa de impuesto fuera de rango y stock negativo fallan" classname="com.ipv.pos.data.import.ProductImportTest" time="0.003"/>
+  <testcase name="filas vacias se ignoran" classname="com.ipv.pos.data.import.ProductImportTest" time="0.003"/>
+  <testcase name="parsea fila valida completa" classname="com.ipv.pos.data.import.ProductImportTest" time="0.002"/>
+  <testcase name="servicio con stock inicial es invalido" classname="com.ipv.pos.data.import.ProductImportTest" time="0.001"/>
+  <testcase name="xlsx con sharedStrings se lee correctamente" classname="com.ipv.pos.data.import.ProductImportTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

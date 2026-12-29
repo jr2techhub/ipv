@@ -65,9 +65,10 @@ class MoneyAndCartTest {
         val t = CartRules.computeTotals(lines, BigDecimal("15"))
         assertEquals(1000L, t.subtotal.value)
         assertEquals(150L, t.discountTotal.value)
-        // impuestos sobre base descontada proporcionalmente: 8.50*.10 + 1.50*.10 = 0.85+0.15 = 1.00
-        assertEquals(100L, t.taxTotal.value)
-        assertEquals(950L, t.total.value)
+        // reparto proporcional 70/30: descuento 1.05/0.45 → bases 5.95/2.55
+        // impuestos: 5.95*.10=0.60 (HALF_UP) + 2.55*.10=0.26 = 0.86
+        assertEquals(86L, t.taxTotal.value)
+        assertEquals(936L, t.total.value)
         // invariantes críticos: subtotal - discounts + taxes == total SIEMPRE
         assertEquals(t.total.value, t.subtotal.value - t.discountTotal.value + t.taxTotal.value)
     }
@@ -87,7 +88,8 @@ class MoneyAndCartTest {
         assertTrue(CartRules.validateDiscountPct(BigDecimal("50"), UserRole.ADMIN, BigDecimal.ZERO))
         assertFalse(CartRules.validateDiscountPct(BigDecimal("1"), UserRole.CASHIER, BigDecimal.ZERO))
         assertTrue(CartRules.validateDiscountPct(BigDecimal("10"), UserRole.CASHIER, BigDecimal("10")))
-        assertFalse(CartRules.validateDiscountPct(BigDecimal("11"), UserRole.MANAGER, BigDecimal.ZERO))
+        assertFalse(CartRules.validateDiscountPct(BigDecimal("11"), UserRole.CASHIER, BigDecimal("10")))
+        assertTrue(CartRules.validateDiscountPct(BigDecimal("11"), UserRole.MANAGER, BigDecimal.ZERO))
     }
 
     @Test fun `stock insuficiente bloquea, servicio y negativo permitido no`() {
@@ -96,5 +98,32 @@ class MoneyAndCartTest {
         assertTrue(v is CheckoutError.InsufficientStock)
         assertNull(CartRules.stockViolation(l, BigDecimal("2"), allowNegativeStock = true))
         assertNull(CartRules.stockViolation(line("1.00", "5", service = true), BigDecimal.ZERO, false))
+    }
+
+    @Test fun `descuento de linea no puede exceder el total de la linea`() {
+        // línea 10.00 con descuento 10.01 → error
+        val bad = line("10.00", "1", disc = Cents(1001))
+        assertTrue(CartRules.validateLineDiscounts(listOf(bad)) is CheckoutError.LineDiscountExceedsTotal)
+        // descuento igual al total → OK (base 0)
+        val ok = line("10.00", "1", disc = Cents(1000))
+        assertNull(CartRules.validateLineDiscounts(listOf(ok)))
+        assertNull(CartRules.validateLineDiscounts(listOf(line("10.00", "1"))))
+    }
+
+    @Test fun `stock agregado suma lineas duplicadas del mismo producto`() {
+        // dos líneas del mismo producto: 3 + 3 = 6 contra stock 4 → debe fallar
+        val dup = line("1.00", "3").copy(productId = "p1")
+        val dup2 = line("1.00", "3").copy(productId = "p1")
+        val v = CartRules.aggregatedStockViolation(listOf(dup, dup2), { BigDecimal("4") }, false)
+        assertTrue(v is CheckoutError.InsufficientStock)
+        val err = v as CheckoutError.InsufficientStock
+        assertEquals(BigDecimal("6"), err.requested)
+        // stock suficiente → null
+        assertNull(CartRules.aggregatedStockViolation(listOf(dup, dup2), { BigDecimal("6") }, false))
+        // allowNegative → null
+        assertNull(CartRules.aggregatedStockViolation(listOf(dup, dup2), { BigDecimal("0") }, true))
+        // servicio no cuenta
+        assertNull(CartRules.aggregatedStockViolation(
+            listOf(line("1.00", "99", service = true)), { BigDecimal.ZERO }, false))
     }
 }
